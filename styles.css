@@ -72,3 +72,4 @@ body { margin:0; padding:0; font-family:system-ui,sans-serif; }
 #em-demo .em-product-art{width:100%;aspect-ratio:1;background-image:url('./assets/step-products.png');background-size:300% 200%;background-repeat:no-repeat}
 #em-demo #em-daily-checks .em-check,#em-demo #em-plan-conditions .em-check{margin:0;padding:6px 0;min-height:44px;line-height:1.5}
 #em-demo #em-daily-checks .em-check input,#em-demo #em-plan-conditions .em-check input{margin:1px 0 0}
+.calendar-key{display:flex;flex-wrap:wrap;gap:.25em 1em}.calendar-key span{display:inline-block}
