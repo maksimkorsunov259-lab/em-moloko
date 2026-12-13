@@ -73,3 +73,7 @@ body { margin:0; padding:0; font-family:system-ui,sans-serif; }
 #em-demo #em-daily-checks .em-check,#em-demo #em-plan-conditions .em-check{margin:0;padding:6px 0;min-height:44px;line-height:1.5}
 #em-demo #em-daily-checks .em-check input,#em-demo #em-plan-conditions .em-check input{margin:1px 0 0}
 .calendar-key{display:flex;flex-wrap:wrap;gap:.25em 1em}.calendar-key span{display:inline-block}
+
+#em-demo .em-patient-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#em-demo .em-patient-actions button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#em-demo .em-patient-actions .em-delete-profile{color:#9c302d;border-color:#ca918b}

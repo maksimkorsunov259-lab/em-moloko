@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright,expect
 APP=os.environ.get('APP_NAME',Path(__file__).resolve().parents[1].name)
 DY=APP=='dyshu-diary';MO=APP=='em-moloko';prefix='pf-' if DY else 'em-' if MO else ''
 with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
- b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);c=b.new_context(viewport={'width':390,'height':844});p=c.new_page();errors=[];accept=[True];p.on('pageerror',lambda e:errors.append(str(e)));p.on('dialog',lambda d:d.accept() if accept[0] else d.dismiss())
+ b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);c=b.new_context(viewport={'width':390,'height':844});p=c.new_page();errors=[];accept=[True];named=[];p.on('pageerror',lambda e:errors.append(str(e)));p.on('dialog',lambda d:(named.append(d.message),d.accept() if accept[0] else d.dismiss()))
  p.goto(os.environ.get('APP_URL','http://127.0.0.1:8055/'+APP+'/'))
  def ready():
   if DY:expect(p.locator('#pf-loading')).to_be_hidden();p.evaluate('DyshuUpdate.prepare()')
@@ -48,6 +48,34 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
  header=p.locator('#pf-profile' if DY else '#em-patient-select' if MO else '#patient-select')
  active=header.input_value();ids=list(merged['profiles']) if DY else [x['id'] for x in merged['patients']]
  target=next(id for id in ids if id!=active)
+
+ def open_list():
+  p.get_by_role('button',name='Пациенты',exact=True).click();ready()
+ attr='data-patient-delete' if DY else 'data-patient-id' if APP=='em-prikorm' else 'data-delete-patient'
+ selector='button['+attr+'="'+target+'"]'
+ open_list();remove=p.locator(selector).get_by_text('Удалить профиль',exact=True)
+ expect(remove).to_be_visible()
+ controls=remove.locator('..').get_by_role('button')
+ assert 'Изменить профиль' in controls.all_inner_texts()
+ assert any(x.startswith('Выбрать') for x in controls.all_inner_texts())
+ for width in [320,390,1440]:
+  p.set_viewport_size({'width':width,'height':900})
+  assert not p.evaluate('document.documentElement.scrollWidth>innerWidth'),(APP,width)
+  assert all(0<=left and right<=width for left,right in controls.evaluate_all('(xs)=>xs.map(b=>[b.getBoundingClientRect().left,b.getBoundingClientRect().right])'))
+ expected_name=merged['profiles'][target]['label'] if DY else next(x for x in merged['patients'] if x['id']==target).get('name')
+ accept[0]=False;remove.click();expect(remove).to_be_visible();expect(header).to_have_value(active)
+ if expected_name:assert expected_name in named[-1]
+ accept[0]=True;remove.click();expect(remove).to_have_count(0);expect(header).to_have_value(active)
+ assert p.locator('button['+attr+'="'+active+'"]').get_by_text('Удалить профиль',exact=True).is_visible()
+ settings();after_list=download();assert count(after_list)==2*n-1
+ assert target not in (after_list['profiles'] if DY else [x['id'] for x in after_list['patients']])
+ if DY:
+  assert after_list['profiles'][active]==merged['profiles'][active]
+  assert after_list['records'][active]==merged['records'][active]
+ else:
+  assert next(x for x in after_list['patients'] if x['id']==active)==next(x for x in merged['patients'] if x['id']==active)
+ file(merged);expect(action('import-replace')).to_be_visible();action('import-replace').click();settings()
+ assert count(download())==2*n
  p.locator('[data-family-delete-patient]').select_option(target);expect(header).to_have_value(active)
  accept[0]=False;action('delete-patient').click();assert count(download())==2*n;expect(p.locator('[data-family-delete-patient]')).to_have_value(target)
  accept[0]=True;action('delete-patient').click();settings();after=download();assert count(after)==2*n-1
