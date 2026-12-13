@@ -49,9 +49,27 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
  active=header.input_value();ids=list(merged['profiles']) if DY else [x['id'] for x in merged['patients']]
  target=next(id for id in ids if id!=active)
 
+ dialog=p.locator('dialog.family-patients-dialog')
  def open_list():
-  p.get_by_role('button',name='Пациенты',exact=True).click();ready()
- attr='data-patient-delete' if DY else 'data-patient-id' if APP=='em-prikorm' else 'data-delete-patient'
+  p.get_by_role('button',name='Пациенты',exact=True).click()
+  expect(dialog).to_be_visible()
+  assert dialog.evaluate("(d)=>d.matches(':modal')")
+ assert p.locator('[data-family-section=device]').is_visible()
+ open_list()
+ assert p.locator('[data-family-section=device]').is_visible()
+ p.keyboard.press('Escape');expect(dialog).to_be_hidden()
+ assert p.locator('[data-family-section=device]').is_visible()
+ assert p.get_by_role('button',name='Пациенты',exact=True).evaluate("(el)=>el===document.activeElement")
+ open_list();dialog.get_by_role('button',name='Добавить пациента',exact=True).click();expect(dialog).to_be_hidden()
+ if MO:
+  expect(p.locator('[data-panel=newPatient]')).to_be_visible()
+  p.locator('[data-panel=newPatient] [data-view=patients-return]').click()
+ else:
+  expect(p.locator('#patient-form[data-create=true]')).to_be_visible()
+  p.locator('#screen [data-go=patients-return]').click()
+ expect(dialog).to_be_visible();dialog.get_by_role('button',name='← Вернуться').click();expect(dialog).to_be_hidden()
+ assert p.locator('[data-family-section=device]').is_visible()
+ attr='data-delete-patient'
  selector='button['+attr+'="'+target+'"]'
  open_list();remove=p.locator(selector).get_by_text('Удалить профиль',exact=True)
  expect(remove).to_be_visible()
@@ -62,11 +80,12 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
   p.set_viewport_size({'width':width,'height':900})
   assert not p.evaluate('document.documentElement.scrollWidth>innerWidth'),(APP,width)
   assert all(0<=left and right<=width for left,right in controls.evaluate_all('(xs)=>xs.map(b=>[b.getBoundingClientRect().left,b.getBoundingClientRect().right])'))
- expected_name=merged['profiles'][target]['label'] if DY else next(x for x in merged['patients'] if x['id']==target).get('name')
+ expected_name=remove.locator('xpath=ancestor::article[1]').locator('h3').inner_text()
  accept[0]=False;remove.click();expect(remove).to_be_visible();expect(header).to_have_value(active)
  if expected_name:assert expected_name in named[-1]
  accept[0]=True;remove.click();expect(remove).to_have_count(0);expect(header).to_have_value(active)
  assert p.locator('button['+attr+'="'+active+'"]').get_by_text('Удалить профиль',exact=True).is_visible()
+ expect(dialog).to_be_visible();dialog.get_by_role('button',name='← Вернуться').click();expect(dialog).to_be_hidden()
  settings();after_list=download();assert count(after_list)==2*n-1
  assert target not in (after_list['profiles'] if DY else [x['id'] for x in after_list['patients']])
  if DY:
