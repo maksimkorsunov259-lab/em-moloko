@@ -77,3 +77,22 @@ body { margin:0; padding:0; font-family:system-ui,sans-serif; }
 #em-demo .em-patient-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 #em-demo .em-patient-actions button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
 #em-demo .em-patient-actions .em-delete-profile{color:#9c302d;border-color:#ca918b}
+
+/* Align comparable fields without truncating a longer, multiline label. */
+#em-demo .em-form-pair > label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#em-demo .em-form-pair > label > input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  margin-top: auto;
+}
+@media (min-width: 381px) {
+  #em-demo .em-form-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
