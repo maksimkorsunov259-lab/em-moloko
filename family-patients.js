@@ -64,8 +64,8 @@ window.FamilyPatients=(()=>{
    const dobLabel=make('label','','Дата рождения (необязательно)');
    const dob=make('input');dob.name='dob';dob.type='date';dob.min='1900-01-01';dob.max=localToday();dobLabel.append(dob);
    const createButton=make('button','family-patients-primary','Создать профиль');createButton.type='submit';
-   form.append(caption,nameLabel,dobLabel,createButton,button('Отмена','family-patients-back',refresh));
-   actions.replaceChildren(form);name.focus();
+   form.append(caption,nameLabel,dobLabel,createButton,button('Отмена','family-patients-back',()=>{refresh();actions.firstElementChild.focus();}));
+   actions.replaceChildren();list.replaceChildren(form);list.scrollTop=0;name.focus();
    form.addEventListener('submit',async e=>{
     e.preventDefault();if(busy)return;
     const values={name:name.value.trim(),dob:dob.value};
@@ -98,7 +98,7 @@ window.FamilyPatients=(()=>{
   }
   function open(){
    if(dialog.open)return;
-   opener=document.activeElement;status.textContent='';dialog.showModal();document.body.classList.add('family-patients-open');refresh();body.scrollTop=0;
+   opener=document.activeElement;status.textContent='';dialog.showModal();document.body.classList.add('family-patients-open');refresh();list.scrollTop=0;
   }
   return {open,close,refresh,isOpen:()=>dialog.open};
  }
