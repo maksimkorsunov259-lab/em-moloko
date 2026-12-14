@@ -23,14 +23,19 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
  p.locator('[data-edit=old-intake]').click();p.locator('#em-note').fill('Уточнённая запись');p.locator('#em-save-record').click();expect(panel('diary')).to_be_visible();p.locator('[data-void=old-intake]').click();expect(p.locator('#em-entries .em-voided')).to_contain_text('Уточнённая запись');assert len(stored()['patients'][0]['diary']['records'])==2
  panel('diary').locator('[data-view=record]').click();p.locator('#em-kind').select_option('skip');p.locator('#em-save-record').click();expect(panel('diary')).to_be_visible()
  panel('diary').locator('[data-view=symptom]').click();p.locator('#em-event-symptom').select_option('danger');expect(p.locator('#em-event-warning')).to_contain_text('112');p.locator('#em-event-note').fill('Симптом без известного приёма');panel('symptom').locator('[data-view=help]').click();expect(p.locator('#family-help')).to_be_visible();p.locator('#family-help [data-family-about-close]').click();expect(p.locator('#em-event-note')).to_have_value('Симптом без известного приёма');p.locator('#em-event-symptom').select_option('skin');p.locator('#em-save-event').click();expect(panel('diary')).to_be_visible()
+ p.locator('.em-nav [data-view=today]').click()
+ day=p.locator('.family-calendar-day').last
+ expect(day).to_have_attribute('data-status','symptom')
+ expect(day.locator('b')).to_have_text('!')
+ diary()
  a=stored()['patients'][0]['diary'];assert a['paused'];symptom=next(r for r in a['records'] if r['kind']=='symptom');assert symptom['amount']==0 and not symptom['recipeMatch'];assert len(a['records'])==4
  p.locator('[data-edit="'+symptom['id']+'"]').click();p.locator('#em-event-note').fill('Уточнённый симптом');p.locator('#em-save-event').click();expect(panel('diary')).to_be_visible()
  report();questions='Что делать дальше?\n<script>window.bad=true</script>';p.locator('#em-report-questions').fill(questions)
- p.evaluate('window.print=()=>{window.printCalled=true}');p.locator('#em-print-report').click();p.wait_for_function('window.printCalled===true')
+ p.evaluate('()=>{document.body.dataset.printCalled=false;window.print=()=>{document.body.dataset.printCalled=true}}');p.locator('#em-print-report').click();expect(p.locator('body')).to_have_attribute('data-print-called','true')
  html=p.locator('#em-report').inner_html();assert questions not in html;assert '&lt;script&gt;' in html and 'Уточнённый симптом' in html and 'Исключена из подсчёта' in html;assert stored()['patients'][0]['diary']['questions']==questions
  assert p.evaluate('window.bad') is None;expect(p.locator('#em-report')).to_contain_text('Миша');expect(p.locator('#em-report')).not_to_contain_text('Аня');assert p.locator('#em-download-report').count()==0
- p.evaluate('window.printCalled=false')
- p.locator('#em-report-questions').fill('Вопрос для печати');p.evaluate('window.print=()=>window.printCalled=true');p.locator('#em-print-report').click();p.wait_for_function('window.printCalled===true');expect(p.locator('#em-report-body')).to_contain_text('Вопрос для печати')
+ p.evaluate('document.body.dataset.printCalled=false')
+ p.locator('#em-report-questions').fill('Вопрос для печати');p.locator('#em-print-report').click();expect(p.locator('body')).to_have_attribute('data-print-called','true');expect(p.locator('#em-report-body')).to_contain_text('Вопрос для печати')
  p.emulate_media(media='print');expect(p.locator('#em-report-questions')).to_be_hidden();expect(p.locator('#em-report')).to_be_visible();p.emulate_media(media='screen');p.screenshot(path='/tmp/moloko-report.png')
  p.locator('#em-report-questions').fill('Несохранённый вопрос');accept[0]=False;p.locator('#em-patient-select').select_option('second');expect(p.locator('#em-patient-select')).to_have_value('patient-1');expect(p.locator('#em-report-questions')).to_have_value('Несохранённый вопрос');accept[0]=True;p.locator('#em-patient-select').select_option('second');expect(panel('today')).to_be_visible()
  diary();expect(panel('diary').locator('[data-view=record]')).to_be_disabled();panel('diary').locator('[data-view=symptom]').click();p.locator('#em-event-symptom').select_option('gut');p.locator('#em-save-event').click();expect(panel('diary')).to_be_visible();report();expect(p.locator('#em-report-questions')).to_have_value('');assert len(stored()['patients'][1]['diary']['records'])==1
