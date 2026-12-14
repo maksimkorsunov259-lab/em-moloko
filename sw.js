@@ -1,5 +1,5 @@
 const PREFIX='em-moloko:'+new URL('./',self.location).pathname+':';
-const CACHE=PREFIX+'397a22c4d371';
+const CACHE=PREFIX+'8b8eb9887053';
 const FILES=["./app-qr.svg","./index.html","./styles.css","./app.js","./core.js","./storage.js","./recipes.js","./manifest.webmanifest","./assets/author.png","./assets/taplink-qr.png","./family-ui.css","./family-about.js","./family-data.js","./update-check.js","./assets/step-products.png","./family-header.css","./family-header.js","./family-author.css","./family-controls.css","./family-calendar.css","./family-calendar.js","./family-patients.css","./family-patients.js","./assets/family-192.png","./assets/family-512.png","./assets/family-maskable-512.png","./assets/family-180.png"];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(FILES.map(file=>new Request(new URL(file,self.location),{cache:'reload'})));})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith(PREFIX)&&k!==CACHE).map(k=>caches.delete(k)));await self.clients.claim();})()));
