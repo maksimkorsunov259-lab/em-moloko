@@ -1,0 +1,79 @@
+/* Match the feeding diary without changing lists or cards elsewhere. */
+#em-demo .family-reaction {
+  font: 400 16px/1.5 system-ui, sans-serif;
+  color: #43382d;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+#em-demo .family-reaction .em-eyebrow { font-weight: 700; margin: 0; }
+#em-demo .family-reaction .reaction-card {
+  margin-top: 16px;
+  padding: 20px;
+  background: white;
+  border: 1px solid transparent;
+  border-radius: 21px;
+}
+#em-demo .family-reaction .reaction-emergency {
+  background: #fff0ed;
+  border-color: #e5b5aa;
+}
+#em-demo .family-reaction h3 { font: 700 17px/1.35 system-ui, sans-serif; margin: 0; }
+#em-demo .family-reaction .reaction-emergency h3 { color: #9c3027; }
+#em-demo .family-reaction p { margin: 10px 0; font-size: 16px; line-height: 1.5; }
+#em-demo .family-reaction ul { padding-left: 21px; margin: 14px 0; }
+#em-demo .family-reaction ol { padding-left: 23px; margin: 12px 0; }
+#em-demo .family-reaction :is(ul, ol, li) { font-size: 16px; line-height: 1.55; }
+#em-demo .family-reaction li { margin: 9px 0; }
+#em-demo .family-reaction .reaction-phones {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  margin: 18px 0;
+  font: 400 34px/1.5 system-ui, sans-serif;
+  letter-spacing: -1px;
+}
+#em-demo .family-reaction .reaction-phones a {
+  display: inline-block;
+  min-height: 44px;
+  padding: 3px;
+  font: inherit;
+  font-weight: 700;
+  color: #9c3027;
+  white-space: nowrap;
+  text-decoration: underline;
+}
+#em-demo .family-reaction .reaction-note { font-size: 13px; color: #655b50; }
+#em-demo .family-reaction > .reaction-note { margin-top: 16px; }
+#em-demo .family-reaction button {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  white-space: normal;
+  font: 600 16px/1.4 system-ui, sans-serif;
+}
+#em-demo .family-reaction button.em-link { font-weight: 400; }
+#em-demo .family-reaction details {
+  margin: 12px 0;
+  padding: 15px;
+  background: white;
+  border: 1px solid var(--em-line);
+  border-radius: 16px;
+}
+#em-demo .family-reaction summary {
+  font: 700 15px/1.4 system-ui, sans-serif;
+  cursor: pointer;
+}
+#em-demo .family-reaction details :is(p, a) { font-size: 14px; line-height: 1.5; }
+#em-demo .family-reaction details a { color: var(--em-accent); text-decoration: underline; }
+@media (max-width: 350px) {
+  #em-demo .family-reaction .reaction-card { padding: 16px; }
+}
+/* Leave the whole viewport available to read the plan at high magnification. */
+body.family-large-text #family-help .family-about-bar { position: static; }
+body.family-large-text #em-demo #family-help-title { font-size: 20px; letter-spacing: normal; }
+body.family-large-text #family-help .family-about-bar button { max-width: 100%; white-space: normal; }
+body.family-large-text .family-reaction .reaction-phones span { display: none; }
+@media (max-height: 480px) {
+  #family-help .family-about-bar { position: static; }
+}
