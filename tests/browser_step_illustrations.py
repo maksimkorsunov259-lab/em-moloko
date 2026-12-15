@@ -25,8 +25,11 @@ with sync_playwright() as pw:
  expect(check).to_be_checked()
  assert p.locator('#em-daily-checks .em-check').first.evaluate('e=>getComputedStyle(e).marginTop')=='0px'
  p.locator('.em-nav [data-view=plan]').click();assert p.locator('#em-plan-conditions .em-check').first.evaluate('e=>getComputedStyle(e).marginTop')=='0px'
- p.locator('#em-patient-select').select_option(options[-1]);p.locator('.em-nav [data-view=today]').click();expect(art).to_be_hidden();expect(p.locator('#em-current-body')).to_have_class('em-current-body em-current-no-art')
- p.locator('#em-patient-select').select_option(options[2]);expect(art).to_be_visible();p.evaluate('navigator.serviceWorker.ready');p.reload();c.set_offline(True);p.reload();expect(art).to_be_visible()
+ p.locator('#em-patient-select').select_option(options[-1])
+ expect(p.locator('#em-patient-select')).to_be_enabled()
+ expect(p.locator('[data-panel=profile]')).to_be_visible()
+ p.locator('.em-nav [data-view=today]').click();expect(art).to_be_hidden();expect(p.locator('#em-current-body')).to_have_class('em-current-body em-current-no-art')
+ p.locator('#em-patient-select').select_option(options[2]);expect(p.locator('#em-patient-select')).to_be_enabled();expect(art).to_be_visible();p.evaluate('navigator.serviceWorker.ready');p.reload();c.set_offline(True);p.reload();expect(art).to_be_visible()
  assert p.evaluate("async()=>{const r=await fetch('./assets/step-products.webp');const image=await createImageBitmap(await r.blob());return image.width===1536&&image.height===1024}")
  assert not errors,errors;b.close()
 print('PASS: six step illustrations, patient switching, inactive route, narrow/desktop layout, checklist persistence and offline image.')
