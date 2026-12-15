@@ -12,7 +12,17 @@ with sync_playwright() as pw:
    p.set_viewport_size({'width':width,'height':900});assert not p.evaluate('document.documentElement.scrollWidth>innerWidth');a=art.bounding_box();text=p.locator('.em-current-copy').bounding_box();assert a['x']>=text['x']+text['width'];assert a['width']>=75
   if i in [0,2,5]:
    p.set_viewport_size({'width':390,'height':844});p.locator('.em-current').screenshot(path=f'{tempfile.gettempdir()}/milk-step-{i}.png')
- p.locator('#em-daily-checks input').first.check();expect(p.locator('#em-daily-checks input').first).to_be_checked();p.reload();expect(p.locator('#em-daily-checks input').first).to_be_checked()
+ # The native checkbox changes before the asynchronous Web Lock commits the diary.
+ check=p.locator('#em-daily-checks input').first
+ check.check()
+ expect(check).to_be_checked()
+ expect(p.locator('#em-patient-select')).to_be_enabled()
+ stored=p.evaluate("JSON.parse(localStorage.getItem('em-moloko.diary.v1'))")
+ assert stored['activeId']==options[5]
+ assert [row['id'] for row in stored['patients'] if row['diary']['daily']['well']]==[options[5]]
+ p.reload()
+ expect(p.locator('#em-patient-select')).to_have_value(options[5])
+ expect(check).to_be_checked()
  assert p.locator('#em-daily-checks .em-check').first.evaluate('e=>getComputedStyle(e).marginTop')=='0px'
  p.locator('.em-nav [data-view=plan]').click();assert p.locator('#em-plan-conditions .em-check').first.evaluate('e=>getComputedStyle(e).marginTop')=='0px'
  p.locator('#em-patient-select').select_option(options[-1]);p.locator('.em-nav [data-view=today]').click();expect(art).to_be_hidden();expect(p.locator('#em-current-body')).to_have_class('em-current-body em-current-no-art')
