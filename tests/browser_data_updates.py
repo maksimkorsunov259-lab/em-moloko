@@ -2,12 +2,12 @@
 import os,json,re,hashlib,tempfile,shutil,http.server,functools,threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
-APP=os.environ.get('APP_NAME',Path(__file__).resolve().parents[1].name);DY=APP=='dyshu-diary';prefix='pf-' if DY else 'em-';ROOT=Path('/workspace')/APP
+APP=os.environ.get('APP_NAME',Path(__file__).resolve().parents[1].name);DY=APP=='dyshu-diary';prefix='pf-' if DY else 'em-';ROOT=Path(__file__).resolve().parents[1]
 class Quiet(http.server.SimpleHTTPRequestHandler):
  def log_message(self,*args):pass
 with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
  root=Path(tmp)/APP;shutil.copytree(ROOT,root,ignore=shutil.ignore_patterns('.git','__pycache__'));server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=tmp));threading.Thread(target=server.serve_forever,daemon=True).start();url=f'http://127.0.0.1:{server.server_port}/{APP}/'
- b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);c=b.new_context();p=c.new_page();p.on('dialog',lambda d:d.accept());errors=[];p.on('pageerror',lambda e:errors.append(str(e)));p.goto(url);p.evaluate('navigator.serviceWorker.ready')
+ b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox']);c=b.new_context();p=c.new_page();p.on('dialog',lambda d:d.accept());errors=[];p.on('pageerror',lambda e:errors.append(str(e)));p.goto(url);p.evaluate('navigator.serviceWorker.ready')
  if DY:expect(p.locator('#pf-loading')).to_be_hidden();p.evaluate('DyshuUpdate.prepare()');p.locator('[data-screen=settings]').click();field='#pf-patient-name'
  else:p.locator('#em-profile-button').click();field='#em-child-name'
  p.locator(field).fill('Несохранённый черновик')

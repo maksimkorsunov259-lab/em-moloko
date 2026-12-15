@@ -1,7 +1,7 @@
 import {imapSteps,recipeSource} from './recipes.js';
 import {KEY,clone,initialData,localDate,emptyDaily,targets,routeBlock,hasSymptoms,evaluateProgress,validateRecordInput,validDate,pieceFractions} from './core.js';
 import {load,save,initialCollection,activeDiary,addPatient,removePatient,parseArchive,restorePauses} from './storage.js';
-const VERSION='1.2.21',BUILD='4b84c7a8c883';
+const VERSION='1.2.22';
 const root=document.getElementById('em-demo'),el=id=>root.querySelector('#em-'+id),all=q=>[...root.querySelectorAll(q)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const unit=r=>({piece:'шт.',g:'г',ml:'мл'}[r.unit]);
@@ -9,7 +9,7 @@ const dateLabel=d=>validDate(d)?new Date(d+'T12:00:00').toLocaleDateString('ru-R
 const names={pending:'Наблюдение продолжается',none:'Наблюдение завершено без симптомов',skin:'Сыпь / зуд / отёк',gut:'Желудочно-кишечные симптомы',other:'Другие симптомы',danger:'Опасные признаки'};
 const diagnoses={nonige:'Лёгкая / среднетяжёлая не-IgE АБКМ',ige:'IgE-опосредованная АБКМ',fpies:'FPIES',severe:'Другая тяжёлая не-IgE форма',unknown:'Диагноз ещё не уточнён'};
 const protocols={imap:'Молочная лестница iMAP (6 ступеней)',individual:'Индивидуальное ведение в клинике'};
-const assets={icon:'./assets/family-512.png',photo:'./assets/author.png',qr:'./assets/taplink-qr.png'};
+const assets={icon:'./assets/family-512.png',photo:'./assets/author.webp',qr:'./assets/taplink-qr.png'};
 all('[data-em-author]').forEach(host=>host.append(el('author-template').content.cloneNode(true)));
 all('[data-em-asset]').forEach(img=>img.src=assets[img.dataset.emAsset]);
 let collection,data,readOnly=false,busy=false,importSequence=0,dirty=false,view='today',editing=null,selectedStep=0,selectedDay=localDate(),recipeIndex=0,recipeReturn='recipes',guideReturn='today',beforeAbout='today',pendingImport=null,deferredInstall=null,registration=null,updateRequested=false;

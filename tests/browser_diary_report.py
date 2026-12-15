@@ -4,7 +4,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 URL=os.environ.get('APP_URL','http://127.0.0.1:8055/em-moloko/')
 with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
- c=pw.chromium.launch_persistent_context(tmp,executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'],viewport={'width':390,'height':844});p=c.new_page();errors=[];accept=[True];prompts=[]
+ c=pw.chromium.launch_persistent_context(tmp,executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),headless=True,args=['--no-sandbox'],viewport={'width':390,'height':844});p=c.new_page();errors=[];accept=[True];prompts=[]
  p.on('pageerror',lambda e:errors.append(str(e)))
  def answer(d):
   prompts.append(d.type);d.accept() if accept[0] else d.dismiss()
@@ -37,7 +37,7 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
  assert p.evaluate('window.bad') is None;expect(p.locator('#em-report')).to_contain_text('Миша, дата рождения 15 января 2020 г.');expect(p.locator('#em-report')).not_to_contain_text('Аня');assert p.locator('#em-download-report').count()==0
  p.evaluate('document.body.dataset.printCalled=false')
  p.locator('#em-report-questions').fill('Вопрос для печати');p.locator('#em-print-report').click();expect(p.locator('body')).to_have_attribute('data-print-called','true');expect(p.locator('#em-report-body')).to_contain_text('Вопрос для печати')
- p.emulate_media(media='print');expect(p.locator('#em-report-questions')).to_be_hidden();expect(p.locator('#em-report')).to_be_visible();p.emulate_media(media='screen');p.screenshot(path='/tmp/moloko-report.png')
+ p.emulate_media(media='print');expect(p.locator('#em-report-questions')).to_be_hidden();expect(p.locator('#em-report')).to_be_visible();p.emulate_media(media='screen');p.screenshot(path=f'{tempfile.gettempdir()}/moloko-report.png')
  p.locator('#em-report-questions').fill('Несохранённый вопрос');accept[0]=False;p.locator('#em-patient-select').select_option('second');expect(p.locator('#em-patient-select')).to_have_value('patient-1');expect(p.locator('#em-report-questions')).to_have_value('Несохранённый вопрос');accept[0]=True;p.locator('#em-patient-select').select_option('second');expect(panel('today')).to_be_visible()
  diary();expect(panel('diary').locator('[data-view=record]')).to_be_disabled();panel('diary').locator('[data-view=symptom]').click();p.locator('#em-event-symptom').select_option('gut');p.locator('#em-save-event').click();expect(panel('diary')).to_be_visible();report();expect(p.locator('#em-report-questions')).to_have_value('');assert len(stored()['patients'][1]['diary']['records'])==1
  p.locator('#em-patient-select').select_option('patient-1');expect(panel('today')).to_be_visible();diary();report();expect(p.locator('#em-report-questions')).to_have_value('Вопрос для печати');assert len(stored()['patients'][0]['diary']['records'])==4

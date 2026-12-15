@@ -3,7 +3,7 @@ import os,tempfile
 from playwright.sync_api import sync_playwright,expect
 URL=os.environ.get('APP_URL','http://127.0.0.1:8055/em-moloko/')
 with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
- c=pw.chromium.launch_persistent_context(tmp,executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'],viewport={'width':390,'height':844});p=c.new_page();errors=[];accept=[False];p.on('pageerror',lambda e:errors.append(str(e)))
+ c=pw.chromium.launch_persistent_context(tmp,executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),headless=True,args=['--no-sandbox'],viewport={'width':390,'height':844});p=c.new_page();errors=[];accept=[False];p.on('pageerror',lambda e:errors.append(str(e)))
  p.on('dialog',lambda d:d.accept() if accept[0] else d.dismiss());p.goto(URL);expect(p.locator('#em-profile-button')).to_be_visible()
  p.evaluate('''async()=>{const {initialData,KEY}=await import('./core.js'),{initialCollection}=await import('./storage.js');const d=initialData();d.guideRead=true;Object.assign(d.plan,{phenotype:'nonige',settled:true,observeHours:12,contact:'Прежний контакт',followup:'2026-11-01'});d.records=[{id:'legacy',revision:1,step:0,observeHours:12,recipe:'AUK2025-biscuit',unit:'piece',target:3,date:'2026-10-01',time:'10:00',at:'2026-10-01T07:00:00.000Z',updatedAt:'2026-10-01T07:00:00.000Z',kind:'intake',phase:'buildup',amount:.25,symptom:'none',recipeMatch:true,voided:false,note:'История',reason:'',onset:'',treatment:'',timezone:'Europe/Moscow'}];localStorage.setItem(KEY,JSON.stringify(initialCollection(d)));}''');p.reload()
  def diary():return p.evaluate("JSON.parse(localStorage.getItem('em-moloko.diary.v1')).patients[0].diary")

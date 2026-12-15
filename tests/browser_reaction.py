@@ -87,6 +87,6 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
   expect(detail).to_contain_text(term)
   assert not dialog.evaluate('(d)=>d.scrollWidth>d.clientWidth')
  assert dialog.locator('.reaction-phones a').evaluate_all("links => links.length===2 && links.every(a=>a.scrollWidth<=a.clientWidth)")
- dialog.locator('[data-family-about-close]').click();expect(dialog).not_to_be_visible();p.wait_for_function('document.documentElement.style.overflow!=="hidden"')
+ dialog.locator('[data-family-about-close]').click();expect(dialog).not_to_be_visible();expect(p.locator('html')).not_to_have_css('overflow', 'hidden')
  assert not errors,errors;c.close()
 print('PASS:',APP,'reaction overlay, emergency links, draft identity, responsive widths, return/focus/scroll, navigation guards and offline help.')

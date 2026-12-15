@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright,expect
 APP=os.environ.get('APP_NAME',Path(__file__).resolve().parents[1].name)
 DY=APP=='dyshu-diary';MO=APP=='em-moloko';prefix='pf-' if DY else 'em-' if MO else ''
 with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
- b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);c=b.new_context(viewport={'width':390,'height':844});p=c.new_page();errors=[];accept=[True];named=[];p.on('pageerror',lambda e:errors.append(str(e)));p.on('dialog',lambda d:(named.append(d.message),d.accept() if accept[0] else d.dismiss()))
+ b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox']);c=b.new_context(viewport={'width':390,'height':844});p=c.new_page();errors=[];accept=[True];named=[];p.on('pageerror',lambda e:errors.append(str(e)));p.on('dialog',lambda d:(named.append(d.message),d.accept() if accept[0] else d.dismiss()))
  p.goto(os.environ.get('APP_URL','http://127.0.0.1:8055/'+APP+'/'))
  def ready():
   if DY:expect(p.locator('#pf-loading')).to_be_hidden();p.evaluate('DyshuUpdate.prepare()')
@@ -33,7 +33,7 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
  expect(p.locator('[data-family-install-android]')).to_contain_text('Chrome')
  expect(p.locator('[data-family-install-ios]')).to_contain_text('Safari')
  for w in [320,390,1440]:
-  p.set_viewport_size({'width':w,'height':900});assert not p.evaluate('document.documentElement.scrollWidth>innerWidth'),(APP,w);p.screenshot(path='/tmp/data-'+APP+'-'+str(w)+'.png',full_page=True)
+  p.set_viewport_size({'width':w,'height':900});assert not p.evaluate('document.documentElement.scrollWidth>innerWidth'),(APP,w);p.screenshot(path=f'{tempfile.gettempdir()}/data-'+APP+'-'+str(w)+'.png',full_page=True)
  file({'app':'wrong-app'});expect(action('import-add')).to_be_hidden();assert count(download())==n
  file(baseline);expect(action('import-add')).to_be_visible();action('import-cancel').click();expect(action('import-add')).to_be_hidden();assert count(download())==n
  file(baseline);expect(action('import-add')).to_be_visible();accept[0]=False;action('import-replace').click();assert count(download())==n;accept[0]=True

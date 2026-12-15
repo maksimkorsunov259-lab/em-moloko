@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+ b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox'])
  for app in [Path(__file__).resolve().parents[1].name]:
   c=b.new_context(viewport={'width':390,'height':844});p=c.new_page();accept=[False];errors=[];p.on('pageerror',lambda e:errors.append(str(e)));p.on('dialog',lambda d:d.accept() if accept[0] else d.dismiss());p.goto(os.environ.get('APP_URL','http://127.0.0.1:8055/'+app+'/'))
   if app=='dyshu-diary':

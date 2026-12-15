@@ -1,5 +1,5 @@
 """Sticky patient/navigation stack, including an update appearing mid-scroll."""
-import os
+import os,tempfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 APP=os.environ.get('APP_NAME',Path(__file__).resolve().parents[1].name)
@@ -11,7 +11,7 @@ config={
  'em-prikorm':('.patient','.nav','#update-banner','[data-go=patients]','[data-go=more]'),
 }
 with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+ b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox'])
  c=b.new_context(viewport={'width':390,'height':844});p=c.new_page();errors=[]
  p.on('pageerror',lambda e:errors.append(str(e)));p.on('dialog',lambda d:d.dismiss());p.goto(URL)
  if APP=='dyshu-diary':expect(p.locator('#pf-loading')).to_be_hidden();p.evaluate('DyshuUpdate.prepare()')
@@ -41,7 +41,7 @@ with sync_playwright() as pw:
     if visible:
      u=banner.bounding_box();assert abs(u['y'])<2;assert pa['y']>=u['y']+u['height']-1
      clickable(banner.locator('button'))
-  p.screenshot(path='/tmp/sticky-'+APP+'-'+str(width)+'.png')
+  p.screenshot(path=f'{tempfile.gettempdir()}/sticky-'+APP+'-'+str(width)+'.png')
  # Patient action remains functional while scrolled.
  stack.locator(patients).click()
  dialog=p.locator('dialog.family-patients-dialog')
